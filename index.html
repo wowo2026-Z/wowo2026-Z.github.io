@@ -1,0 +1,1348 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>我的个人博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --primary: #6c8ef5;
+      --primary-soft: #e1e7ff;
+      --text-main: #222222;
+      --text-sub: #888888;
+      --border-soft: #e4e7f0;
+      --shadow-soft: 0 18px 35px rgba(15, 23, 42, 0.08);
+      --radius-lg: 18px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #edf1ff 0, #f5f7fb 45%, #f7f8fc 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 3fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 880px) {
+      .page {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 22px 22px 20px;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 2px 4px;
+    }
+
+    .header-left h1 {
+      font-size: 24px;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .header-left p {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .header-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(108, 142, 245, 0.08);
+      color: #4b5dd6;
+      font-size: 12px;
+      border: 1px solid rgba(108, 142, 245, 0.18);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 5px 10px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #4b5563;
+      transition: background 0.15s ease, border-color 0.15s ease,
+        box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .theme-toggle:hover {
+      background: #f3f4ff;
+      border-color: #c7d2fe;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.1);
+      transform: translateY(-0.5px);
+    }
+
+    body.dark {
+      --bg: #020617;
+      --card-bg: #020617;
+      --text-main: #e5e7eb;
+      --text-sub: #9ca3af;
+      --border-soft: rgba(30, 64, 175, 0.7);
+      --shadow-soft: 0 22px 45px rgba(15, 23, 42, 0.9);
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top left, #020617 0, #020617 45%, #020617 100%);
+    }
+
+    body.dark .card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #020617 100%);
+      border-color: rgba(51, 65, 85, 0.9);
+    }
+
+    body.dark .profile-intro {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(37, 99, 235, 0.4);
+      color: #e5e7eb;
+    }
+
+    body.dark input[type="text"],
+    body.dark textarea {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(51, 65, 85, 0.9);
+      color: #e5e7eb;
+    }
+
+    body.dark input[type="text"]::placeholder,
+    body.dark textarea::placeholder {
+      color: #6b7280;
+    }
+
+    body.dark .post {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(51, 65, 85, 0.9);
+    }
+
+    body.dark .post:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    /* 左侧：个人信息 & 发布 */
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .profile-main {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6c8ef5, #9f9ff5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 26px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    .profile-text h2 {
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+
+    .profile-text .subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .meta-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4ff;
+      border: 1px solid #e0e3ff;
+    }
+
+    .profile-intro {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #4b5563;
+      background: #f8f9ff;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px dashed #d1d5ff;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .stat {
+      flex: 1 1 90px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .composer-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .composer-tip {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #6b7280;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease,
+        background-color 0.15s ease;
+      resize: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: rgba(108, 142, 245, 0.95);
+      box-shadow: 0 0 0 1px rgba(108, 142, 245, 0.25);
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 100px;
+      line-height: 1.6;
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .word-count {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .btn-primary {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ffffff;
+      background: linear-gradient(135deg, #6c8ef5, #5564e6);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.38);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
+    }
+
+    .btn-primary[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #dc2626;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .profile-edit-toggle {
+      font-size: 12px;
+      color: #6b7280;
+      cursor: pointer;
+      align-self: flex-end;
+      margin-top: -6px;
+      margin-bottom: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      background: #f9fafb;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .profile-edit-toggle:hover {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      color: #4f46e5;
+    }
+
+    .profile-edit {
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border-soft);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .profile-edit.visible {
+      display: flex;
+    }
+
+    .profile-edit-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .profile-edit-row input[type="text"] {
+      flex: 1;
+      min-width: 120px;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .profile-edit textarea {
+      min-height: 60px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .profile-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f3f4f6;
+      font-size: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+      color: #4b5563;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+    }
+
+    /* 右侧：随笔列表 */
+    .posts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .posts-header-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .filter-chip {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f9fafb;
+      border: 1px solid var(--border-soft);
+      color: #6b7280;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      color: #9ca3af;
+      padding: 16px 10px 4px;
+    }
+
+    .posts-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 540px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .post {
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      padding: 10px 12px 10px;
+      background: #f9fafb;
+      transition: background 0.15s ease, box-shadow 0.15s ease,
+        transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .post:hover {
+      background: #ffffff;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .post-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .post-date {
+      white-space: nowrap;
+    }
+
+    .post-content {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #4b5563;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .post-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #6b7280;
+    }
+
+    .post-delete {
+      cursor: pointer;
+      color: #9ca3af;
+      padding: 2px 6px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .post-delete:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-counter {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #4b5dd6;
+    }
+
+    .posts-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 140px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #f9fafb;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: rgba(108, 142, 245, 0.95);
+      box-shadow: 0 0 0 1px rgba(108, 142, 245, 0.25);
+      background: #ffffff;
+    }
+
+    .favorite-filter {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      color: #6b7280;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .favorite-filter.active {
+      background: #fee2e2;
+      border-color: #f97373;
+      color: #b91c1c;
+    }
+
+    .mood-select {
+      margin-top: 6px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      padding: 5px 10px;
+      outline: none;
+    }
+
+    .favorite-checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .favorite-checkbox-wrap input {
+      width: 14px;
+      height: 14px;
+    }
+
+    .media-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .media-input-group input[type="text"] {
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .media-input-group input[type="file"] {
+      font-size: 12px;
+    }
+
+    .media-hint {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .post-fav {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .post-fav.active {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fbbf24;
+    }
+
+    .post-fav:not(.active) {
+      color: #9ca3af;
+    }
+
+    .post-like {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      color: #6b7280;
+    }
+
+    .post-like.active {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #4ade80;
+    }
+
+    .post-media {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .post-media img {
+      max-width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .post-media video {
+      max-width: 100%;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    body.dark .search-input {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(51, 65, 85, 0.9);
+      color: #e5e7eb;
+    }
+
+    body.dark .favorite-filter {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(51, 65, 85, 0.9);
+      color: #e5e7eb;
+    }
+
+    body.dark .favorite-filter.active {
+      background: rgba(248, 250, 252, 0.08);
+      border-color: #facc15;
+      color: #eab308;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d4d7e4;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="header-left">
+        <h1>My Notes</h1>
+        <p>安静记录，慢慢生长的个人小站。</p>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="themeToggle">
+          <span>🌓</span>
+          <span id="themeLabel">浅色模式</span>
+        </button>
+        <div class="header-tag">本地保存 · 刷新不丢失</div>
+      </div>
+    </header>
+
+    <!-- 左侧：个人信息 + 发布 -->
+    <section class="card profile-card">
+      <div class="profile-main">
+        <div class="avatar" id="avatarInitial">Z</div>
+        <div class="profile-text">
+          <h2 id="displayName">张三</h2>
+          <div class="subtitle" id="displayJob">Frontend / 随笔爱好者</div>
+          <div class="profile-meta">
+            <span class="meta-pill">📍 在路上</span>
+            <span class="meta-pill">🕊 写点想法</span>
+            <span class="meta-pill">☕️ 慢慢来</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-intro" id="displayIntro">
+        这里是我的个人角落，记录一些当下的心情、想法和片刻灵感。不追热点，只写和自己有关的东西。
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-label">随笔数量</div>
+          <div class="stat-value" id="postCount">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">最近更新</div>
+          <div class="stat-value" id="lastUpdate">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">心情</div>
+          <div class="stat-value">平静</div>
+        </div>
+      </div>
+
+      <button class="profile-edit-toggle" id="profileEditToggle">编辑资料</button>
+      <div class="profile-edit" id="profileEdit">
+        <div class="profile-edit-row">
+          <input type="text" id="nameInput" placeholder="昵称" />
+          <input type="text" id="jobInput" placeholder="一句话介绍，例如：前端 / 随笔爱好者" />
+        </div>
+        <textarea id="introInput" placeholder="一句简单的自我介绍，会显示在个人简介位置。"></textarea>
+        <div class="profile-edit-actions">
+          <button class="btn-secondary" id="profileCancel">收起</button>
+          <button class="btn-primary" id="profileSave" style="padding-inline: 14px; box-shadow: none;">
+            保存资料
+          </button>
+        </div>
+      </div>
+
+      <!-- 发布随笔 -->
+      <div>
+        <div class="composer-title">写一篇今天的随笔</div>
+        <div class="composer-tip">简单几行也很好，只写给自己看也没关系。</div>
+
+        <div class="field-label">标题</div>
+        <input
+          type="text"
+          id="titleInput"
+          placeholder="例如：今天傍晚的风很舒服"
+          maxlength="60"
+        />
+
+        <div class="field-label" style="margin-top: 8px;">内容</div>
+        <textarea
+          id="contentInput"
+          placeholder="写下此刻的想法、感受，或者记录一件小事……"
+        ></textarea>
+        <select id="moodSelect" class="mood-select">
+          <option value="">心情 / 标签（可选）</option>
+          <option value="日常">日常</option>
+          <option value="工作">工作</option>
+          <option value="学习">学习</option>
+          <option value="灵感">灵感</option>
+          <option value="生活">生活</option>
+        </select>
+        <div class="favorite-checkbox-wrap">
+          <input type="checkbox" id="favoriteInput" />
+          <label for="favoriteInput">将这篇标记为「收藏」</label>
+        </div>
+        <div class="media-input-group">
+          <input
+            type="file"
+            id="imageFileInput"
+            accept="image/*"
+          />
+          <input
+            type="text"
+            id="imageInput"
+            placeholder="图片链接（可选，例如：https://.../photo.jpg）"
+          />
+          <input
+            type="text"
+            id="videoInput"
+            placeholder="视频链接（可选，支持 mp4 / webm 等网络地址）"
+          />
+          <div class="media-hint">
+            可以从电脑直接选择一张图片，或填入图片 / 视频的网络地址，发布后会以内嵌方式展示。
+          </div>
+        </div>
+        <div class="error-text" id="errorText">标题和内容都写一点再发布吧。</div>
+
+        <div class="composer-footer">
+          <span class="word-count" id="wordCount">0 字</span>
+          <button class="btn-primary" id="publishBtn">
+            发布随笔
+            <span style="font-size: 16px;">✶</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：随笔列表 -->
+    <section class="card">
+      <div class="posts-header">
+        <div class="posts-header-title">最近的随笔</div>
+        <div>
+          <span class="badge-counter" id="counterBadge">共 0 篇</span>
+        </div>
+      </div>
+      <div class="filter-chip">按时间倒序 · 最新在前</div>
+
+      <div class="posts-tools">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="搜索标题或内容…"
+        />
+        <button class="favorite-filter" id="favoriteFilter">
+          ★
+          <span>只看收藏</span>
+        </button>
+      </div>
+
+      <div class="empty-hint" id="emptyHint">
+        还没有随笔。写一篇，留给未来的自己看看。
+      </div>
+      <div class="posts-list" id="postsList"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "simplePersonalBlogPosts_v1";
+      const PROFILE_KEY = "simplePersonalBlogProfile_v1";
+      const THEME_KEY = "simplePersonalBlogTheme_v1";
+
+      const titleInput = document.getElementById("titleInput");
+      const contentInput = document.getElementById("contentInput");
+      const publishBtn = document.getElementById("publishBtn");
+      const postsList = document.getElementById("postsList");
+      const emptyHint = document.getElementById("emptyHint");
+      const errorText = document.getElementById("errorText");
+      const wordCount = document.getElementById("wordCount");
+      const postCount = document.getElementById("postCount");
+      const lastUpdate = document.getElementById("lastUpdate");
+      const counterBadge = document.getElementById("counterBadge");
+      const moodSelect = document.getElementById("moodSelect");
+      const favoriteInput = document.getElementById("favoriteInput");
+      const imageFileInput = document.getElementById("imageFileInput");
+      const imageInput = document.getElementById("imageInput");
+      const videoInput = document.getElementById("videoInput");
+      const searchInput = document.getElementById("searchInput");
+      const favoriteFilter = document.getElementById("favoriteFilter");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeLabel = document.getElementById("themeLabel");
+
+      const profileEditToggle = document.getElementById("profileEditToggle");
+      const profileEdit = document.getElementById("profileEdit");
+      const profileSave = document.getElementById("profileSave");
+      const profileCancel = document.getElementById("profileCancel");
+      const nameInput = document.getElementById("nameInput");
+      const jobInput = document.getElementById("jobInput");
+      const introInput = document.getElementById("introInput");
+      const displayName = document.getElementById("displayName");
+      const displayJob = document.getElementById("displayJob");
+      const displayIntro = document.getElementById("displayIntro");
+      const avatarInitial = document.getElementById("avatarInitial");
+
+      let posts = [];
+      let showOnlyFavorite = false;
+      let searchKeyword = "";
+      let currentImageDataUrl = "";
+
+      function loadPosts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            posts = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            posts = parsed;
+          } else {
+            posts = [];
+          }
+        } catch (e) {
+          console.warn("Error reading localStorage:", e);
+          posts = [];
+        }
+      }
+
+      function savePosts() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        } catch (e) {
+          console.warn("Error writing localStorage:", e);
+        }
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const h = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${y}-${m}-${day} ${h}:${mi}`;
+      }
+
+      function renderStats() {
+        const count = posts.length;
+        postCount.textContent = count;
+        counterBadge.textContent = `共 ${count} 篇`;
+        if (count === 0) {
+          lastUpdate.textContent = "—";
+        } else {
+          const latest = posts[0];
+          lastUpdate.textContent = formatDate(latest.createdAt);
+        }
+      }
+
+      function renderPosts() {
+        postsList.innerHTML = "";
+
+        const normalizedKeyword = searchKeyword.trim().toLowerCase();
+
+        const filtered = posts.filter((post) => {
+          if (showOnlyFavorite && !post.favorite) return false;
+          if (!normalizedKeyword) return true;
+          const target = `${post.title || ""} ${post.content || ""}`.toLowerCase();
+          return target.includes(normalizedKeyword);
+        });
+
+        const total = posts.length;
+        const visible = filtered.length;
+        counterBadge.textContent = `共 ${total} 篇 · 显示 ${visible} 篇`;
+
+        if (filtered.length === 0) {
+          emptyHint.style.display = "block";
+          renderStats();
+          return;
+        }
+
+        emptyHint.style.display = "none";
+
+        filtered.forEach((post) => {
+          const wrapper = document.createElement("article");
+          wrapper.className = "post";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "post-title";
+          titleEl.textContent = post.title || "无标题";
+
+          const metaRow = document.createElement("div");
+          metaRow.className = "post-meta";
+          const dateEl = document.createElement("span");
+          dateEl.className = "post-date";
+          dateEl.textContent = formatDate(post.createdAt);
+          const smallInfo = document.createElement("span");
+          smallInfo.textContent = "写给未来的自己";
+          metaRow.appendChild(dateEl);
+          metaRow.appendChild(smallInfo);
+
+          const contentEl = document.createElement("div");
+          contentEl.className = "post-content";
+          contentEl.textContent = post.content;
+
+          const mediaWrap = document.createElement("div");
+          mediaWrap.className = "post-media";
+          let hasMedia = false;
+
+          if (post.imageUrl) {
+            const img = document.createElement("img");
+            img.src = post.imageUrl;
+            img.alt = post.title || "图片";
+            mediaWrap.appendChild(img);
+            hasMedia = true;
+          }
+
+          if (post.videoUrl) {
+            const video = document.createElement("video");
+            video.src = post.videoUrl;
+            video.controls = true;
+            mediaWrap.appendChild(video);
+            hasMedia = true;
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "post-actions";
+
+          const tag = document.createElement("span");
+          tag.className = "post-tag";
+          tag.textContent = post.mood ? post.mood : "随笔";
+
+          const like = document.createElement("span");
+          const likeCount = typeof post.likes === "number" ? post.likes : 0;
+          const liked = !!post.liked;
+          like.className = "post-like" + (liked ? " active" : "");
+          like.textContent = liked ? `👍 已赞 ${likeCount}` : `👍 点赞 ${likeCount}`;
+          like.addEventListener("click", function () {
+            toggleLike(post.id);
+          });
+
+          const fav = document.createElement("span");
+          fav.className = "post-fav" + (post.favorite ? " active" : "");
+          fav.innerHTML = post.favorite ? "★ 已收藏" : "☆ 收藏";
+          fav.addEventListener("click", function () {
+            toggleFavorite(post.id);
+          });
+
+          const del = document.createElement("span");
+          del.className = "post-delete";
+          del.textContent = "删除";
+          del.addEventListener("click", function () {
+            if (confirm("确定要删除这篇随笔吗？")) {
+              deletePost(post.id);
+            }
+          });
+
+          actions.appendChild(tag);
+          actions.appendChild(like);
+          actions.appendChild(fav);
+          actions.appendChild(del);
+
+          wrapper.appendChild(titleEl);
+          wrapper.appendChild(metaRow);
+          wrapper.appendChild(contentEl);
+          if (hasMedia) {
+            wrapper.appendChild(mediaWrap);
+          }
+          wrapper.appendChild(actions);
+
+          postsList.appendChild(wrapper);
+        });
+
+        renderStats();
+      }
+
+      function deletePost(id) {
+        posts = posts.filter((p) => p.id !== id);
+        savePosts();
+        renderPosts();
+      }
+
+      function toggleLike(id) {
+        posts = posts.map((p) => {
+          if (p.id !== id) return p;
+          const liked = !!p.liked;
+          const likes = typeof p.likes === "number" ? p.likes : 0;
+          const nextLiked = !liked;
+          const nextLikes = nextLiked ? likes + 1 : Math.max(0, likes - 1);
+          return { ...p, liked: nextLiked, likes: nextLikes };
+        });
+        savePosts();
+        renderPosts();
+      }
+
+      function toggleFavorite(id) {
+        posts = posts.map((p) =>
+          p.id === id ? { ...p, favorite: !p.favorite } : p
+        );
+        savePosts();
+        renderPosts();
+      }
+
+      function handlePublish() {
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        const mood = moodSelect.value;
+        const favorite = favoriteInput.checked;
+        const imageUrl = currentImageDataUrl || imageInput.value.trim();
+        const videoUrl = videoInput.value.trim();
+
+        if (!title || !content) {
+          errorText.style.display = "block";
+          return;
+        }
+        errorText.style.display = "none";
+
+        const post = {
+          id: Date.now() + "_" + Math.random().toString(16).slice(2),
+          title,
+          content,
+          createdAt: Date.now(),
+          mood: mood || "",
+          favorite: !!favorite,
+          imageUrl: imageUrl || "",
+          videoUrl: videoUrl || "",
+          likes: 0,
+          liked: false,
+        };
+
+        posts.unshift(post); // 最新在前
+        savePosts();
+        renderPosts();
+        clearInputs();
+      }
+
+      function clearInputs() {
+        titleInput.value = "";
+        contentInput.value = "";
+        moodSelect.value = "";
+        favoriteInput.checked = false;
+        currentImageDataUrl = "";
+        if (imageFileInput) imageFileInput.value = "";
+        if (imageInput) imageInput.value = "";
+        if (videoInput) videoInput.value = "";
+        updateWordCount();
+      }
+
+      function updateWordCount() {
+        const text = contentInput.value.replace(/\s+/g, " ").trim();
+        if (!text) {
+          wordCount.textContent = "0 字";
+          return;
+        }
+        const count = text.length;
+        wordCount.textContent = `${count} 字`;
+      }
+
+      publishBtn.addEventListener("click", handlePublish);
+
+      if (imageFileInput) {
+        imageFileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) {
+            currentImageDataUrl = "";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            currentImageDataUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      contentInput.addEventListener("input", () => {
+        updateWordCount();
+        if (errorText.style.display === "block") {
+          errorText.style.display = "none";
+        }
+      });
+
+      titleInput.addEventListener("input", () => {
+        if (errorText.style.display === "block") {
+          errorText.style.display = "none";
+        }
+      });
+
+      // 回车快捷发布（在标题中按 Ctrl+Enter / 内容中按 Ctrl+Enter）
+      [titleInput, contentInput].forEach((el) => {
+        el.addEventListener("keydown", (e) => {
+          if (e.ctrlKey && e.key === "Enter") {
+            e.preventDefault();
+            handlePublish();
+          }
+        });
+      });
+
+      // 初始化：读取本地存储并渲染
+      loadPosts();
+      renderPosts();
+      updateWordCount();
+
+      // 搜索 & 收藏筛选
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          searchKeyword = e.target.value || "";
+          renderPosts();
+        });
+      }
+
+      if (favoriteFilter) {
+        favoriteFilter.addEventListener("click", () => {
+          showOnlyFavorite = !showOnlyFavorite;
+          favoriteFilter.classList.toggle("active", showOnlyFavorite);
+          renderPosts();
+        });
+      }
+
+      // 主题切换
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          document.body.classList.add("dark");
+          themeLabel.textContent = "深色模式";
+        } else {
+          document.body.classList.remove("dark");
+          themeLabel.textContent = "浅色模式";
+        }
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+        } else {
+          applyTheme("light");
+        }
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const isDark = document.body.classList.contains("dark");
+          const next = isDark ? "light" : "dark";
+          applyTheme(next);
+          try {
+            localStorage.setItem(THEME_KEY, next);
+          } catch (e) {}
+        });
+      }
+
+      initTheme();
+
+      // 个人资料编辑 & 本地保存
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(PROFILE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return;
+          if (data.name) {
+            displayName.textContent = data.name;
+            nameInput.value = data.name;
+          }
+          if (data.job) {
+            displayJob.textContent = data.job;
+            jobInput.value = data.job;
+          }
+          if (data.intro) {
+            displayIntro.textContent = data.intro;
+            introInput.value = data.intro;
+          }
+          if (data.name && data.name.trim()) {
+            avatarInitial.textContent = data.name.trim().charAt(0).toUpperCase();
+          }
+        } catch (e) {
+          console.warn("Error reading profile:", e);
+        }
+      }
+
+      function saveProfile() {
+        const name = nameInput.value.trim();
+        const job = jobInput.value.trim();
+        const intro = introInput.value.trim();
+
+        if (name) {
+          displayName.textContent = name;
+          avatarInitial.textContent = name.charAt(0).toUpperCase();
+        }
+        if (job) {
+          displayJob.textContent = job;
+        }
+        if (intro) {
+          displayIntro.textContent = intro;
+        }
+
+        const payload = { name, job, intro };
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          console.warn("Error saving profile:", e);
+        }
+      }
+
+      if (profileEditToggle && profileEdit) {
+        profileEditToggle.addEventListener("click", () => {
+          profileEdit.classList.toggle("visible");
+        });
+      }
+
+      if (profileCancel && profileEdit) {
+        profileCancel.addEventListener("click", () => {
+          profileEdit.classList.remove("visible");
+        });
+      }
+
+      if (profileSave) {
+        profileSave.addEventListener("click", () => {
+          saveProfile();
+          profileEdit.classList.remove("visible");
+        });
+      }
+
+      loadProfile();
+    })();
+  </script>
+</body>
+</html>
